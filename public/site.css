@@ -39,16 +39,17 @@ summary,.contact-link{gap:7px}
 .contact-link{min-height:44px}
 .contact-link:hover{color:#a63500}
 summary svg{width:16px;transition:transform var(--taste-ease)}
-.desktop>a,.desktop summary,footer a,.socials a,.back{transition:opacity var(--taste-ease)}
-.desktop>a:hover,footer a:hover,.socials a:hover,.back:hover{opacity:.65}
+footer a,.socials a,.back{transition:opacity var(--taste-ease)}
+footer a:hover,.socials a:hover,.back:hover{opacity:.65}
 .desktop details{position:relative}
-.desktop summary{min-height:44px}
-.desktop summary:hover,.desktop details[open] summary{color:#a63500}
+.desktop>a,.desktop summary{display:flex;align-items:center;min-height:44px;transition:color var(--taste-ease)}
+.desktop>a:hover,.desktop summary:hover,.desktop details[open] summary{color:#a63500}
 .dropdown{
  position:absolute;left:50%;translate:-50%;top:calc(100% + 2px);width:456px;
  background:var(--taste-ink);color:var(--taste-ground);border-radius:18px;padding:6px;
  box-shadow:0 0 0 5px var(--taste-ground),0 8px 18px #14131118;animation:unfold var(--taste-ease);transform-origin:top
 }
+.dropdown:before{content:"";position:absolute;inset:-3px 0 auto;height:4px}
 @keyframes unfold{from{opacity:0;transform:translateY(-5px) scale(.98)}}
 .dropdown a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;transition:background var(--taste-ease)}
 .dropdown a:is(:hover,:focus-visible){background:#ffffff17;outline-offset:-3px;outline-color:var(--taste-ground)}

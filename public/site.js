@@ -18,18 +18,40 @@ header.addEventListener('click', (event) => {
   if (!menu.hidden && event.target.closest('a')) setMenu(false)
 })
 
+const openDropdown = () => desktop.querySelector('details[open]')
+let hovered
+for (const dropdown of desktop.querySelectorAll('details')) {
+  let closeTimer
+  dropdown.onpointerenter = (event) => {
+    if (event.pointerType !== 'mouse') return
+    clearTimeout(closeTimer)
+    if (!dropdown.open) {
+      hovered = dropdown
+      dropdown.open = true
+    }
+  }
+  dropdown.onpointerleave = (event) => {
+    if (event.pointerType !== 'mouse') return
+    closeTimer = setTimeout(() => {
+      if (!dropdown.querySelector('.dropdown :focus-visible')) dropdown.open = false
+    }, 170)
+  }
+}
+
 matchMedia('(max-width: 800px)').onchange = () => {
   setMenu(false)
-  desktop.querySelector('details[open]')?.removeAttribute('open')
+  openDropdown()?.removeAttribute('open')
 }
 
 document.addEventListener('focusin', (event) => {
-  const dropdown = desktop.querySelector('details[open]')
+  const dropdown = openDropdown()
   if (dropdown && !dropdown.contains(event.target)) dropdown.open = false
 })
 document.addEventListener('click', (event) => {
-  const dropdown = desktop.querySelector('details[open]')
+  const dropdown = openDropdown()
   if (dropdown && !dropdown.querySelector('summary').contains(event.target)) dropdown.open = false
+  else if (dropdown && dropdown === hovered && event.detail) event.preventDefault()
+  hovered = null
 })
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return
@@ -38,7 +60,7 @@ document.addEventListener('keydown', (event) => {
     trigger.focus({ preventScroll: true })
     return
   }
-  const dropdown = desktop.querySelector('details[open]')
+  const dropdown = openDropdown()
   if (dropdown) {
     dropdown.open = false
     dropdown.querySelector('summary').focus()
