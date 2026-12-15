@@ -23,6 +23,7 @@ try {
   ), false)
   assert.equal(await logo.evaluate((el) => getComputedStyle(el).webkitTapHighlightColor), 'rgba(0, 0, 0, 0)')
   await page.evaluate(() => document.fonts.ready)
+  assert.equal(await page.locator('#contact').evaluate((el) => getComputedStyle(el).backgroundImage), 'none')
   const checkProduct = async () => {
     const link = page.getByRole('link', { name: /Tessory/ })
     assert.equal(await link.getAttribute('href'), 'https://tessory.design/')
@@ -46,7 +47,9 @@ try {
 
   for (const [width, height] of [
     [1920, 1080],
+    [1366, 768],
     [1280, 720],
+    [801, 600],
     [1024, 768],
     [768, 1024],
     [430, 932],
@@ -61,7 +64,24 @@ try {
       return img.currentSrc
     })
     assert.match(image, width <= 700 ? /pocket\.avif$/ : /crew(-small)?\.avif$/)
-    if (width > 800) continue
+    if (width > 800) {
+      for (const toggle of [products, socials]) {
+        await toggle.click()
+        const panel = await page.locator('.dropdown:visible').boundingBox()
+        assert(panel.x >= 0 && panel.x + panel.width <= width)
+        assert(panel.y + panel.height <= (await page.locator('h1').boundingBox()).y)
+        await page.keyboard.press('Escape')
+      }
+      await page.locator('.cast').evaluate((el) => el.scrollIntoView())
+      const cast = await page.locator('.cast').boundingBox()
+      for (const [id, x, y] of [['pip', .2, .21], ['fizz', .26, .68], ['mote', .84, .43]]) {
+        await page.mouse.move(cast.x + x * cast.width, cast.y + y * cast.height)
+        const label = page.locator('.peek.' + id + ' span')
+        assert.equal(await label.evaluate((el) => getComputedStyle(el).opacity), '1', id)
+      }
+      await page.evaluate(() => scrollTo(0, 0))
+      continue
+    }
     const position = await logo.boundingBox()
     await openMenu.click()
     assert.deepEqual(await logo.boundingBox(), position)
@@ -121,7 +141,7 @@ try {
   await page.setViewportSize({ width: 1024, height: 768 })
   await menu.waitFor({ state: 'hidden' })
   assert.deepEqual(errors, [])
-  console.log('Navigation, animations, reduced motion, profiles and eight viewport sizes passed')
+  console.log('Navigation, animations, reduced motion, profiles and ten viewport sizes passed')
 } finally {
   await browser.close()
 }

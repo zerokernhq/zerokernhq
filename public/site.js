@@ -23,6 +23,10 @@ matchMedia('(max-width: 800px)').onchange = () => {
   desktop.querySelector('details[open]')?.removeAttribute('open')
 }
 
+document.addEventListener('focusin', (event) => {
+  const dropdown = desktop.querySelector('details[open]')
+  if (dropdown && !dropdown.contains(event.target)) dropdown.open = false
+})
 document.addEventListener('click', (event) => {
   const dropdown = desktop.querySelector('details[open]')
   if (dropdown && !dropdown.querySelector('summary').contains(event.target)) dropdown.open = false

@@ -22,8 +22,10 @@ const productList = `<ul class="products">${products
   .map(
     ({ name, url, mark, description }) => `<li>
       <a class="product" draggable="false" href="${url}" target="_blank" rel="noopener noreferrer">
-        <span><img draggable="false" src="${mark}" width="34" height="34" alt="" loading="lazy">${name} ${icon('arrow-up-right')}</span>
+        <img draggable="false" src="${mark}" width="34" height="34" alt="" loading="lazy">
+        <span>${name}</span>
         <small>${description}</small>
+        ${icon('arrow-up-right')}
       </a>
     </li>`
   )
@@ -33,8 +35,8 @@ const header = `<header id="top" class="frame">
   ${brand}
   <nav class="desktop" aria-label="Main">
     ${sections}
-    <details name="navigation"><summary>Products ${icon('chevron-down')}</summary><div>${productList}</div></details>
-    <details name="navigation"><summary>Socials ${icon('chevron-down')}</summary><div>${socialLinks(true)}</div></details>
+    <details name="navigation"><summary>Products ${icon('chevron-down')}</summary><div class="dropdown">${productList}</div></details>
+    <details name="navigation"><summary>Socials ${icon('chevron-down')}</summary><div class="dropdown networks">${socialLinks(true)}</div></details>
   </nav>
   <a href="/#contact" class="pill">Get in touch ${icon('arrow-up-right')}</a>
   <button class="menu-toggle" aria-label="Open menu" aria-controls="menu" aria-expanded="false"></button>
