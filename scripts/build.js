@@ -44,7 +44,7 @@ for (const [i, c] of crew.entries()) {
       </div>
     </article>`,
     c.id,
-    c.alt
+    `${c.name}, ${c.role} at ZeroKernHQ. ${c.alt}.`
   )
   write(
     path.slice(1) + '.md',
@@ -64,7 +64,9 @@ for (const [key, { title, sections }] of Object.entries({ privacy, terms })) {
     key === 'privacy'
       ? 'How ZeroKernHQ handles site visits and email, which providers we use and how to contact us about your data.'
       : 'Read the terms for using the ZeroKernHQ website, sharing our work and requesting permission to reuse our name and artwork.',
-    `<article class="document"><h1>${title}</h1><p>${date}</p>${body}</article>`
+    `<article class="document"><h1>${title}</h1><p>${date}</p>${body}</article>`,
+    key,
+    `ZeroKernHQ ${title} with Pip, Fizz and Mote`
   )
   write(
     key + '.md',

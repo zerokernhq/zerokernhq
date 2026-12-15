@@ -64,18 +64,21 @@ export function layout(
   description,
   content,
   image = 'social',
-  alt = 'The ZeroKernHQ crew, Pip, Fizz and Mote'
+  alt = 'ZeroKernHQ — Odd ideas welcome, with Pip, Fizz and Mote'
 ) {
-  const missing = path === '/404'
-  const meta = missing
+  const shareImage = `${base}/brand/${image}.jpg?v=2`
+  const meta = path === '/404'
     ? '<meta name="robots" content="noindex">'
     : `
 <link rel="canonical" href="${base + path}"><link rel="alternate" type="text/markdown" href="${path === '/' ? '/llms.txt' : path + '.md'}">
 <meta property="og:site_name" content="ZeroKernHQ"><meta property="og:title" content="${title}"><meta property="og:type" content="website"><meta property="og:url" content="${base + path}">
-<meta property="og:description" content="${description}"><meta property="og:image" content="${base}/brand/${image}.jpg">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${shareImage}"><meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${alt}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@zerokernhq">
-<script type="application/ld+json">${JSON.stringify([organization, { '@context': 'https://schema.org', '@type': path === '/' ? 'WebSite' : 'WebPage', name: path === '/' ? 'ZeroKernHQ' : title, url: base + path, description, publisher: { '@id': organization['@id'] } }])}</script>`
+<meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}">
+<meta name="twitter:image" content="${shareImage}"><meta name="twitter:image:alt" content="${alt}">
+<script type="application/ld+json">${JSON.stringify([organization, { '@context': 'https://schema.org', '@type': path === '/' ? 'WebSite' : 'WebPage', name: path === '/' ? 'ZeroKernHQ' : title, url: base + path, description, image: shareImage, publisher: { '@id': organization['@id'] } }])}</script>`
   const localLinks = (html) => path === '/' ? html.replaceAll('href="/#', 'href="#') : html
   return `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

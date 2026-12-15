@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import sharp from 'sharp'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import mail from '../src/workers/email.js'
@@ -70,18 +71,37 @@ test('Markdown page selection', async () => {
   }
 })
 
-test('every sitemap page has a title, canonical, Markdown, and share image', () => {
+test('each sitemap page has a canonical URL, Markdown and matching Open Graph and X cards', async () => {
   const paths = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1])
   )
   assert.equal(paths.length, 6)
   const titles = new Set()
+  const images = new Set()
   for (const url of paths) {
     const page = readFileSync('dist' + (url.pathname === '/' ? '/index' : url.pathname) + '.html', 'utf8')
     assert.ok(page.includes('rel="canonical" href="' + url.href + '"'))
-    titles.add(page.match(/<title>(.+?)<\/title>/)[1])
-    const preview = new URL(page.match(/property="og:image" content="(.*?)"/)[1])
-    assert.ok(readFileSync('dist' + preview.pathname).length)
+    const tags = Object.fromEntries(
+      [...page.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)"/g)].map((m) => [m[1], m[2]])
+    )
+    const title = page.match(/<title>(.+?)<\/title>/)[1]
+    titles.add(title)
+    assert.equal(tags['og:url'], url.href)
+    assert.equal(tags['twitter:card'], 'summary_large_image')
+    for (const prefix of ['og', 'twitter']) {
+      assert.equal(tags[prefix + ':title'], title)
+      assert.equal(tags[prefix + ':description'], tags.description)
+      assert.equal(tags[prefix + ':image'], tags['og:image'])
+      assert.ok(tags[prefix + ':image:alt'])
+    }
+    const preview = new URL(tags['og:image'])
+    assert.equal(preview.origin, url.origin)
+    images.add(preview.pathname)
+    const { width, height, format } = await sharp('dist' + preview.pathname).metadata()
+    assert.deepEqual([width, height, format], [1200, 630, 'jpeg'])
+    assert.equal(tags['og:image:type'], 'image/' + format)
+    assert.equal(tags['og:image:width'], String(width))
+    assert.equal(tags['og:image:height'], String(height))
     const md = readFileSync(
       'dist' + page.match(/rel="alternate" type="text\/markdown" href="(.*?)"/)[1],
       'utf8'
@@ -89,6 +109,7 @@ test('every sitemap page has a title, canonical, Markdown, and share image', () 
     assert.doesNotMatch(page + md, /AudioContext|Sound off|gaming|technology &|\bgames?\b|\bsoftware\b/i)
   }
   assert.equal(titles.size, paths.length)
+  assert.equal(images.size, paths.length)
 })
 
 test('display copy is unpunctuated and profiles have no portrait downloads', () => {
