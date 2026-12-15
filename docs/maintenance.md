@@ -44,7 +44,7 @@ The build also generates the sitemap, organization data and Markdown pages. Each
 
 Keep original artwork in [art](../art/). Run `npm run art` after changing the artwork or the brand mark. Run `npm run brand` after changing a portrait, page title or tagline to refresh the share images and README banner. The brand script uses Playwright Chromium. Install it with `npx playwright install chromium` or set `CHROME_PATH` to your Chromium executable.
 
-After building, open the [brand guide](../taste/zerokernhq/index.html) locally. The circular icon and banner live in [art/brand](../art/brand/). The square icon and share images live in [public/brand](../public/brand/).
+After building, open the [brand guide](../taste/zerokernhq/index.html) locally. The README banner and round profile icon use WebP in [art/brand](../art/brand/). A PNG copy of the profile icon is available for social uploads. The site uses a lossless WebP logo, a 180 px PNG Apple touch icon and JPEG link previews in [public/brand](../public/brand/).
 
 ## Deploy the website
 

@@ -1,4 +1,4 @@
-<a href="https://zerokernhq.tech"><img src="art/brand/banner.png" width="100%" alt="ZeroKernHQ with Pip, Fizz and Mote"></a>
+<a href="https://zerokernhq.tech"><img src="art/brand/banner.webp" width="100%" alt="ZeroKernHQ with Pip, Fizz and Mote"></a>
 
 <h1 align="center">Odd ideas <em>welcome</em></h1>
 

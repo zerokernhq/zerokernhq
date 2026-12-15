@@ -9,20 +9,22 @@ for (const shape of ['circle', 'square']) {
     bg +
     warm.replace('<svg ', '<svg x="166" y="166" width="692" height="692" ') +
     '</svg>'
-  await sharp(Buffer.from(icon))
-    .png()
-    .toFile((shape === 'square' ? 'public/brand/' : 'art/brand/') + shape + '.png')
+  const image = sharp(Buffer.from(icon))
+  const path = (shape === 'square' ? 'public/brand/' : 'art/brand/') + shape
+  await image.clone().webp({ lossless: true, effort: 6 }).toFile(path + '.webp')
+  if (shape === 'square') image.resize(180).png({ compressionLevel: 9 })
+  await image.toFile(path + '.png')
 }
 writeFileSync(
   'public/favicon.svg',
   warm.replaceAll('#141311', '#ff6411').replace('fill="#ff6a19"', 'fill="#141311"')
 )
-for (const [name, size] of [
-  ['crew', 2042],
-  ['pocket', 824],
-  ['pip', 760],
-  ['fizz', 760],
-  ['mote', 760]
+for (const [name, size, thumb] of [
+  ['crew', 2042, 1440],
+  ['pocket', 824, 640],
+  ['pip', 760, 460],
+  ['fizz', 760, 460],
+  ['mote', 760, 460]
 ]) {
   const image = sharp('art/' + name + '.png')
   await image
@@ -30,8 +32,6 @@ for (const [name, size] of [
     .resize(size)
     .avif({ quality: 52, effort: 4 })
     .toFile('public/mascots/' + name + '.avif')
-  if (name === 'pocket') continue
-  const thumb = name === 'crew' ? 1440 : 460
   await image
     .clone()
     .resize(thumb)

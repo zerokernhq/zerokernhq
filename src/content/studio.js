@@ -25,7 +25,7 @@ export const organization = {
   slogan: tagline,
   description:
     'ZeroKernHQ is an independent studio. Meet Pip, Fizz and Mote, read how we work, or send us the idea you keep coming back to.',
-  logo: base + '/brand/square.png',
+  logo: base + '/brand/square.webp',
   sameAs: socials.map(([, , url]) => url),
   email: 'hello@' + domain,
   contactPoint: Object.entries(contacts).map(([name, contactType]) => ({

@@ -83,7 +83,7 @@ export function layout(
   return `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><meta name="description" content="${description}"><meta name="theme-color" content="#f9f6f2">
-<link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/brand/square.png">
+<link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/brand/square.png">
 <link rel="preload" as="font" type="font/woff2" href="/sans.woff2" crossorigin>
 ${path === '/' ? '<link rel="preload" as="font" type="font/woff2" href="/serif.woff2" crossorigin>' : ''}
 <link rel="stylesheet" href="/site.css">${meta}<script type="module" src="/site.js"></script></head>

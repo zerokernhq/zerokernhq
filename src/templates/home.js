@@ -11,7 +11,7 @@ export const home = `<section class="hero" aria-labelledby="title">
 <a href="#crew" class="pill">${eyes} Meet the crew</a>
 </div>
 <div class="cast">
-<picture><source media="(max-width: 700px)" srcset="/mascots/pocket.avif" width="824" height="824">
+<picture><source media="(max-width: 700px)" srcset="/mascots/pocket-small.avif 640w, /mascots/pocket.avif 824w" sizes="100vw" width="824" height="824">
 <img draggable="false" src="/mascots/crew.avif" srcset="/mascots/crew-small.avif 1440w, /mascots/crew.avif 2042w" sizes="100vw" width="2042" height="770" alt="Pip and three-eyed Mote crowd around a spiky orange Fizz" fetchpriority="high"></picture>
 ${crew.map((c) => `<a draggable="false" class="peek ${c.id}" href="/crew/${c.id}" aria-label="Meet ${c.name}"><span>${c.name} ${icon('arrow-right')}</span></a>`).join('')}
 </div>

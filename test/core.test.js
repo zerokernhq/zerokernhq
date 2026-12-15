@@ -122,3 +122,19 @@ test('display copy is unpunctuated and profiles have no portrait downloads', () 
     assert.doesNotMatch(content, /download|save portrait|\[portrait\]/i)
   }
 })
+
+test('brand assets match their published formats and dimensions', async () => {
+  const { logo } = JSON.parse(readFileSync('dist/organization.json', 'utf8'))
+  const home = readFileSync('dist/index.html', 'utf8')
+  const touch = home.match(/rel="apple-touch-icon"[^>]+href="([^"]+)"/)[1]
+  const banner = readFileSync('README.md', 'utf8').match(/<img src="([^"]+)"/)[1]
+  for (const [file, type, w, h] of [
+    ['dist' + new URL(logo).pathname, 'webp', 1024, 1024],
+    ['dist' + touch, 'png', 180, 180],
+    [banner, 'webp', 1500, 500],
+    ['art/brand/circle.webp', 'webp', 1024, 1024]
+  ]) {
+    const { format, width, height } = await sharp(file).metadata()
+    assert.deepEqual([format, width, height], [type, w, h], file)
+  }
+})

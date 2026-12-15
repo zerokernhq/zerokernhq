@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import sharp from 'sharp'
 import { resolve } from 'node:path'
 import { crew, tagline } from '../src/content/copy.js'
 import { privacy, terms } from '../src/content/policies.js'
@@ -15,7 +16,11 @@ try {
       await Promise.all([...document.images].filter((img) => img.offsetWidth).map((img) => img.decode()))
       await document.fonts.ready
     })
-    if (name === 'banner') return p.screenshot({ path: 'art/brand/banner.png' })
+    if (name === 'banner') {
+      return sharp(await p.screenshot())
+        .webp({ quality: 88, smartSubsample: true, effort: 6 })
+        .toFile('art/brand/banner.webp')
+    }
     await p.screenshot({ path: `public/brand/${name}.jpg`, quality: 92 })
   }
 

@@ -71,7 +71,7 @@ try {
       await img.decode()
       return img.currentSrc
     })
-    assert.match(image, width <= 700 ? /pocket\.avif$/ : /crew(-small)?\.avif$/)
+    assert.match(image, width <= 700 ? /pocket(-small)?\.avif$/ : /crew(-small)?\.avif$/)
     if (width > 800) {
       for (const toggle of [products, socials]) {
         await toggle.click()
