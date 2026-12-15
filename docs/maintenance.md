@@ -52,6 +52,8 @@ Run `npm test` and review the generated changes. With Wrangler authenticated to 
 
 ## Maintain email routing
 
+Founder addresses use individual forwarding rules in Cloudflare Email Routing. Keep them out of the shared Worker and the public contact list.
+
 Public aliases live in [contacts.js](../src/content/contacts.js). The [email Worker](../src/workers/email.js) reads a JSON array of verified destinations from the Cloudflare secret `RECIPIENTS`. Keep personal addresses out of source files, commits, issues and logs.
 
 - Update destinations with `npx wrangler secret put RECIPIENTS --config mail.jsonc`.

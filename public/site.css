@@ -162,7 +162,15 @@ figcaption p{max-width:23em;margin:auto;text-wrap:balance;font-size:clamp(16px,1
 .email:hover,.inboxes a:hover span,.document a{text-decoration:underline;text-underline-offset:4px}
 .inboxes{margin:16px auto 26px;max-width:680px}
 .inboxes summary{padding:12px 6px}
-.inboxes[open] summary{margin-bottom:12px}
+.inboxes div{padding-top:12px}
+@media(prefers-reduced-motion:no-preference){
+ .inboxes::details-content{
+  display:grid;grid-template-rows:minmax(0,0fr);overflow:clip;opacity:0;content-visibility:visible;visibility:hidden;
+  transition:grid-template-rows .32s cubic-bezier(.22,.68,.3,1),opacity var(--taste-ease),visibility .32s
+ }
+ .inboxes[open]::details-content{grid-template-rows:minmax(0,1fr);opacity:1;visibility:visible}
+ .inboxes a:focus-visible{outline-offset:-3px}
+}
 .inboxes a{display:grid;justify-items:center;gap:2px;padding-block:12px;border-top:1px solid var(--taste-line)}
 .inboxes strong{font-size:15px;font-weight:560}
 .inboxes span{font-size:14px;color:var(--taste-ink-soft);overflow-wrap:anywhere}

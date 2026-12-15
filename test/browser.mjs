@@ -133,7 +133,10 @@ try {
   await openMenu.click()
   await menu.locator('a[href="/#contact"]').click()
   await page.waitForURL('**/#contact')
-  await page.locator('.inboxes summary').click()
+  const contacts = page.locator('.inboxes')
+  const summary = contacts.locator('summary')
+  await summary.click()
+  assert.equal(await contacts.evaluate(el => el.getAnimations({ subtree: true }).length), 0)
   const addresses = page.locator('#contact a[href^="mailto:"]:visible')
   assert.equal(await addresses.count(), 9)
   for (const link of await addresses.all()) {
@@ -141,12 +144,23 @@ try {
     assert((await link.innerText()).includes(address))
   }
   await checkWidth()
+  const expanded = await contacts.evaluate(el => el.offsetHeight)
+  await summary.press('Enter')
+  assert.equal(await addresses.count(), 1)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const collapsed = await contacts.evaluate(el => el.offsetHeight)
+  for (const target of [expanded, collapsed]) {
+    await summary.press('Space')
+    assert.notEqual(await contacts.evaluate(el => el.offsetHeight), target)
+    await page.waitForFunction(height => document.querySelector('.inboxes').offsetHeight === height, target)
+  }
+  await page.keyboard.press('Tab')
+  assert(await page.locator('#contact .socials a').first().evaluate(el => el === document.activeElement))
   for (const path of ['/terms', '/privacy']) {
     await page.goto(base + path)
     await checkWidth()
     assert(await page.locator('main a[href^="mailto:"]').count())
   }
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await openMenu.click()
   assert(await menu.evaluate((el) => el.getAnimations({ subtree: true }).length > 0))
   await closeMenu.click()

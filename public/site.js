@@ -66,3 +66,8 @@ document.addEventListener('keydown', (event) => {
     dropdown.querySelector('summary').focus()
   }
 })
+
+const inboxes = document.querySelector('.inboxes')
+inboxes?.addEventListener('toggle', () => {
+  inboxes.querySelector('div').inert = !inboxes.open
+})
