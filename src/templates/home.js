@@ -12,8 +12,8 @@ export const home = `<section class="hero" aria-labelledby="title">
 </div>
 <div class="cast">
 <picture><source media="(max-width: 700px)" srcset="/mascots/pocket.avif" width="824" height="824">
-<img src="/mascots/crew.avif" srcset="/mascots/crew-small.avif 1440w, /mascots/crew.avif 2042w" sizes="100vw" width="2042" height="770" alt="Pip and three-eyed Mote crowd around a spiky orange Fizz" fetchpriority="high"></picture>
-${crew.map((c) => `<a class="peek ${c.id}" href="/crew/${c.id}" aria-label="Meet ${c.name}"><span>${c.name} ${icon('arrow-up-right')}</span></a>`).join('')}
+<img draggable="false" src="/mascots/crew.avif" srcset="/mascots/crew-small.avif 1440w, /mascots/crew.avif 2042w" sizes="100vw" width="2042" height="770" alt="Pip and three-eyed Mote crowd around a spiky orange Fizz" fetchpriority="high"></picture>
+${crew.map((c) => `<a draggable="false" class="peek ${c.id}" href="/crew/${c.id}" aria-label="Meet ${c.name}"><span>${c.name} ${icon('arrow-up-right')}</span></a>`).join('')}
 </div>
 </section>
 <section id="studio" class="chapter">
@@ -22,7 +22,7 @@ ${crew.map((c) => `<a class="peek ${c.id}" href="/crew/${c.id}" aria-label="Meet
 </section>
 <section id="crew" class="chapter frame">
 <h2>Meet the <em>crew</em></h2>
-<div class="portraits">${crew.map((c) => `<a href="/crew/${c.id}"><figure><div><img src="/mascots/${c.id}.avif" srcset="/mascots/${c.id}-small.avif 460w, /mascots/${c.id}.avif 760w" sizes="(max-width:700px) min(89vw,420px), 29vw" width="760" height="760" loading="lazy" alt="${c.alt}"></div><figcaption><h3>${c.name} ${icon('arrow-up-right')}</h3><p>${c.line}</p></figcaption></figure></a>`).join('')}</div>
+<div class="portraits">${crew.map((c) => `<a draggable="false" href="/crew/${c.id}"><figure><div><img draggable="false" src="/mascots/${c.id}.avif" srcset="/mascots/${c.id}-small.avif 460w, /mascots/${c.id}.avif 760w" sizes="(max-width:700px) min(89vw,420px), 29vw" width="760" height="760" loading="lazy" alt="${c.alt}"></div><figcaption><h3>${c.name} ${icon('arrow-up-right')}</h3><p>${c.line}</p></figcaption></figure></a>`).join('')}</div>
 </section>
 <section id="contact" class="chapter frame">
 <h2>Get in <em>touch</em></h2>

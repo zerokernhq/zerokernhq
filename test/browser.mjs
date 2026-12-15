@@ -16,7 +16,12 @@ try {
   const openMenu = page.getByRole('button', { name: 'Open menu' })
   const closeMenu = page.getByRole('button', { name: 'Close menu' })
   const menu = page.locator('#menu')
+  const logo = page.locator('header .brand')
   await page.goto(base)
+  assert.equal(await page.locator('img, .brand, .peek, .portraits a').evaluateAll(
+    (elements) => elements.some((el) => el.draggable)
+  ), false)
+  assert.equal(await logo.evaluate((el) => getComputedStyle(el).webkitTapHighlightColor), 'rgba(0, 0, 0, 0)')
   await page.evaluate(() => document.fonts.ready)
   await page.locator('.desktop summary').click()
   assert.equal(await page.locator('.desktop details a:visible').count(), 3)
@@ -41,7 +46,13 @@ try {
     })
     assert.match(image, width <= 700 ? /pocket\.avif$/ : /crew(-small)?\.avif$/)
     if (width > 800) continue
+    const position = await logo.boundingBox()
     await openMenu.click()
+    assert.deepEqual(await logo.boundingBox(), position)
+    assert.equal(await menu.locator('img').getAttribute('src'), '/mascots/peace.avif')
+    await menu.locator('img').evaluate((img) => img.decode())
+    assert(await menu.evaluate((el) => el.scrollHeight === el.clientHeight))
+    assert(await page.locator('main').evaluate((el) => el.inert))
     assert.equal(await menu.locator('nav a').count(), 4)
     assert(await closeMenu.evaluate((el) => document.activeElement === el))
     assert.equal(await menu.evaluate((el) => el.getAnimations({ subtree: true }).length), 0)
@@ -50,6 +61,11 @@ try {
     assert(await openMenu.evaluate((el) => document.activeElement === el))
   }
 
+  const homepage = await page.locator('main').elementHandle()
+  await openMenu.click()
+  await logo.click()
+  await menu.waitFor({ state: 'hidden' })
+  assert(await homepage.evaluate((el) => el.isConnected && !el.inert))
   await page.locator('.intro a').click()
   await page.waitForURL('**/#crew')
   await page.locator('.portraits a').first().click()

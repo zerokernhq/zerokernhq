@@ -9,7 +9,7 @@ export const icon = (name) =>
     .replace('<svg', '<svg aria-hidden="true"')
     .replace('stroke-width="2"', 'stroke-width="1.8"')
 const brand =
-  '<a class="brand" href="/" aria-label="ZeroKernHQ home"><img src="/brand/mark.svg" width="43" height="43" alt="">ZeroKern<sup>HQ</sup></a>'
+  '<a class="brand" draggable="false" href="/#top" aria-label="ZeroKernHQ home"><img draggable="false" src="/brand/mark.svg" width="43" height="43" alt="">ZeroKern<sup>HQ</sup></a>'
 export const socialLinks = (full = false) =>
   socials
     .map(
@@ -19,25 +19,24 @@ export const socialLinks = (full = false) =>
     .join('')
 
 const sections = '<a href="/#studio">Our studio</a><a href="/#crew">The crew</a>'
-const header = `<header class="frame">
+const header = `<header id="top" class="frame">
   ${brand}
   <nav class="desktop" aria-label="Main">
     ${sections}
     <details><summary>Socials ${icon('chevron-down')}</summary><div>${socialLinks(true)}</div></details>
   </nav>
   <a href="/#contact" class="pill">Get in touch ${icon('arrow-up-right')}</a>
-  <button class="menu-toggle" aria-label="Open menu" aria-controls="menu" aria-haspopup="dialog" aria-expanded="false"></button>
-</header>
-<dialog id="menu" aria-label="Site navigation">
-  <div class="menu-bar frame">${brand}<button class="menu-toggle" autofocus aria-label="Close menu"></button></div>
-  <nav aria-label="Mobile">
-    <a href="/">Home</a>
-    ${sections}
-    <a href="/#contact"><em>Get in touch</em> ${icon('arrow-up-right')}</a>
-  </nav>
-  <div class="socials">${socialLinks()}</div>
-  <img src="/mascots/crew-small.avif" alt="" width="1440" height="543" loading="lazy">
-</dialog>`
+  <button class="menu-toggle" aria-label="Open menu" aria-controls="menu" aria-expanded="false"></button>
+  <div id="menu" hidden>
+    <nav aria-label="Mobile">
+      <a href="/#top">Home</a>
+      ${sections}
+      <a href="/#contact"><em>Get in touch</em> ${icon('arrow-up-right')}</a>
+    </nav>
+    <div class="socials">${socialLinks()}</div>
+    <img draggable="false" src="/mascots/peace.avif" alt="" width="600" height="600" loading="lazy">
+  </div>
+</header>`
 const footer = `<footer class="frame">${brand}
   <div><a href="/privacy">Privacy policy</a><a href="/terms">Terms &amp; conditions</a></div>
   <span>© 2026 ZeroKernHQ</span>
@@ -61,6 +60,7 @@ export function layout(
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${alt}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@zerokernhq">
 <script type="application/ld+json">${JSON.stringify([organization, { '@context': 'https://schema.org', '@type': path === '/' ? 'WebSite' : 'WebPage', name: path === '/' ? 'ZeroKernHQ' : title, url: base + path, description, publisher: { '@id': organization['@id'] } }])}</script>`
+  const localLinks = (html) => path === '/' ? html.replaceAll('href="/#', 'href="#') : html
   return `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><meta name="description" content="${description}"><meta name="theme-color" content="#f9f6f2">
@@ -68,5 +68,5 @@ export function layout(
 <link rel="preload" as="font" type="font/woff2" href="/sans.woff2" crossorigin>
 ${path === '/' ? '<link rel="preload" as="font" type="font/woff2" href="/serif.woff2" crossorigin>' : ''}
 <link rel="stylesheet" href="/site.css">${meta}<script type="module" src="/site.js"></script></head>
-<body>${header}<main>${content}</main>${footer}</body></html>`
+<body>${localLinks(header)}<main>${content}</main>${localLinks(footer)}</body></html>`
 }

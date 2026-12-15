@@ -38,3 +38,8 @@ for (const [name, size] of [
     .avif({ quality: 51, effort: 4 })
     .toFile('public/mascots/' + name + '-small.avif')
 }
+
+await sharp('art/peace.png')
+  .resize(600)
+  .avif({ quality: 53, effort: 4 })
+  .toFile('public/mascots/peace.avif')

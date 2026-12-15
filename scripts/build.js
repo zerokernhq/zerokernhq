@@ -36,7 +36,7 @@ for (const [i, c] of crew.entries()) {
     description,
     `
     <article class="profile frame">
-      <img src="/mascots/${c.id}.avif" alt="${c.alt}" width="760" height="760" fetchpriority="high">
+      <img draggable="false" src="/mascots/${c.id}.avif" alt="${c.alt}" width="760" height="760" fetchpriority="high">
       <div>
         <a class="back" href="/#crew">${icon('arrow-left')} The crew</a>
         <h1>${c.name}</h1><h2>${c.role}</h2><p>${c.bio}</p>
