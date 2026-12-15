@@ -1,7 +1,7 @@
 const header = document.querySelector('header')
 const menu = document.querySelector('#menu')
 const trigger = header.querySelector('.menu-toggle')
-const socials = header.querySelector('.desktop details')
+const desktop = header.querySelector('.desktop')
 const background = document.querySelectorAll('main, footer')
 
 function setMenu(open) {
@@ -20,19 +20,23 @@ header.addEventListener('click', (event) => {
 
 matchMedia('(max-width: 800px)').onchange = () => {
   setMenu(false)
-  socials.open = false
+  desktop.querySelector('details[open]')?.removeAttribute('open')
 }
 
 document.addEventListener('click', (event) => {
-  if (!socials.querySelector('summary').contains(event.target)) socials.open = false
+  const dropdown = desktop.querySelector('details[open]')
+  if (dropdown && !dropdown.querySelector('summary').contains(event.target)) dropdown.open = false
 })
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return
   if (!menu.hidden) {
     setMenu(false)
     trigger.focus({ preventScroll: true })
-  } else if (socials.open) {
-    socials.open = false
-    socials.querySelector('summary').focus()
+    return
+  }
+  const dropdown = desktop.querySelector('details[open]')
+  if (dropdown) {
+    dropdown.open = false
+    dropdown.querySelector('summary').focus()
   }
 })

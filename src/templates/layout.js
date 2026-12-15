@@ -18,12 +18,17 @@ export const socialLinks = (full = false) =>
     )
     .join('')
 
+const product = `<a class="product" draggable="false" href="https://tessory.design/" target="_blank" rel="noopener noreferrer">
+  <span><img draggable="false" src="/brand/tessory.webp" width="34" height="34" alt="" loading="lazy">Tessory ${icon('arrow-up-right')}</span>
+  <small>Find and save websites, logos and app layouts in our design library</small>
+</a>`
 const sections = '<a href="/#studio">Our studio</a><a href="/#crew">The crew</a>'
 const header = `<header id="top" class="frame">
   ${brand}
   <nav class="desktop" aria-label="Main">
     ${sections}
-    <details><summary>Socials ${icon('chevron-down')}</summary><div>${socialLinks(true)}</div></details>
+    <details name="navigation"><summary>Products ${icon('chevron-down')}</summary><div>${product}</div></details>
+    <details name="navigation"><summary>Socials ${icon('chevron-down')}</summary><div>${socialLinks(true)}</div></details>
   </nav>
   <a href="/#contact" class="pill">Get in touch ${icon('arrow-up-right')}</a>
   <button class="menu-toggle" aria-label="Open menu" aria-controls="menu" aria-expanded="false"></button>
@@ -33,6 +38,7 @@ const header = `<header id="top" class="frame">
       ${sections}
       <a href="/#contact"><em>Get in touch</em> ${icon('arrow-up-right')}</a>
     </nav>
+    ${product}
     <div class="socials">${socialLinks()}</div>
     <img draggable="false" src="/mascots/peace.avif" alt="" width="600" height="600" loading="lazy">
   </div>
