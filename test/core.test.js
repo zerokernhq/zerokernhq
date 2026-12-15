@@ -1,0 +1,48 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readdirSync, readFileSync} from 'node:fs'
+import mail from '../src/email.js'
+import web from '../src/site.js'
+import {roles,domain} from '../src/contacts.js'
+
+const recipients=['a@example.com','b@example.com','c@example.com']
+const env={RECIPIENTS:JSON.stringify(recipients)}
+test("each configured address forwards to all three destinations", async()=>{
+  for(const name of Object.keys(roles)){
+    const sent=[]
+    await mail.email({to:name.toUpperCase()+'@'+domain,forward:to=>sent.push(to)},env)
+    assert.deepEqual(sent,recipients)
+  }
+})
+test("other aliases and domains are rejected",async()=>{
+  for(const to of ['other@'+domain,'hello@example.com']){
+    assert.equal(await mail.email({to,setReject:()=>true},env),true)
+  }
+})
+test("a failure does not prevent the following deliveries",async t=>{
+  t.mock.method(console,'error',()=>{})
+  const sent=[]
+  await mail.email({to:'hello@'+domain,async forward(to){
+    if(to===recipients[1])throw Error()
+    sent.push(to)
+  }},env)
+  assert.deepEqual(sent,[recipients[0],recipients[2]])
+  await assert.rejects(mail.email({to:'hello@'+domain,async forward(){throw Error()}},env))
+})
+test("public files contain no personal destinations",()=>{
+  for(const filename of readdirSync('dist',{recursive:true})){
+    if(/\.(js|css|txt|md|html|svg|xml|json)$/.test(filename)){
+      assert.doesNotMatch(readFileSync('dist/'+filename,'utf8'),/gmail\.com/i)
+    }
+  }
+})
+test("www redirect retains path and query",async()=>{
+  const res=await web.fetch(new Request('https://www.'+domain+'/terms?src=link'))
+  assert.equal(res.headers.get('location'),'https://'+domain+'/terms?src=link')
+})
+test("Markdown page selection",async()=>{
+  for(const [path,accept,expected] of [['/','text/markdown','/llms.txt'],['/terms','text/markdown','/terms.md'],['/privacy','text/html, text/markdown;q=0','/privacy'],['/','text/html','/']]){
+    const res=await web.fetch(new Request('https://'+domain+path,{headers:{accept}}),{ASSETS:{fetch:req=>new Response(new URL(req.url).pathname)}})
+    assert.equal(await res.text(),expected)
+  }
+})

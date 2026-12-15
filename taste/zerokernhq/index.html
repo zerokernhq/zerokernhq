@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ZeroKernHQ · Brand guide</title>
+<style>
+@font-face{font-family:Inter;src:url(../../dist/sans.woff2);font-weight:100 900}
+@font-face{font-family:Instrument;src:url(../../dist/serif.woff2);font-style:italic}
+:root{
+ --taste-ground:#faf9f6;--taste-ink:#17151d;--taste-ink-soft:#514d55;--taste-line:#17151d2b;
+ --taste-accent:#eae3f2;--taste-sans:Inter,sans-serif;--taste-serif:Instrument,serif;
+ --taste-radius:99px;--taste-ease:.18s ease-out;
+}
+</style><script src="canvas.js"></script></head><body>
+<!--
+TASTE · ZeroKernHQ
+Source:   Original site code in src/main.css and public/brand/mark.svg · 2026-12-15
+Feels:    Cinematic landscapes, a decisive geometric mark and a handwritten turn in the headline
+Rules:
+          - Set display text in Inter 500 at 8.65vw with .95 line height and -.047em tracking
+          - Put only the last thought in Instrument Serif italic at 1.13em with -.025em tracking
+          - Keep 55% of a landscape clear on the left and set headlines 8% in from the edge
+          - Draw the mark as 3 separate angular strokes of equal visual weight, with 6 units of air between them
+          - Buttons have 99px ends and lift 2px over 180ms
+Swaps:    none
+Avoid:    Rounded marks, outlined headings and ornamental badges
+-->
+<template id="palette" data-name="Palette · paper, daylight and ink" data-w="660">
+<style>:host{display:block;background:var(--taste-ground);font:14px/1.6 var(--taste-sans);padding:32px;color:var(--taste-ink)}div{height:126px;display:flex;border:1px solid var(--taste-line);margin-bottom:24px}i{flex:var(--n);background:var(--c)}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}</style>
+<div><i style="--n:44;--c:var(--taste-ground)"></i><i style="--n:33;--c:var(--taste-accent)"></i><i style="--n:16;--c:var(--taste-ink)"></i><i style="--n:7;--c:var(--taste-ink-soft)"></i></div>
+<section><span>#faf9f6 · Paper for reading</span><span>#eae3f2 · Lavender for contact</span><span>#17151d · Ink for type and controls</span><span>#514d55 · Supporting text</span></section>
+</template>
+<template id="fonts" data-name="Fonts · Inter and Instrument Serif" data-w="600">
+<style>:host{display:block;padding:36px;background:var(--taste-ground);color:var(--taste-ink);font:16px/1.45 var(--taste-sans)}div{display:flex;gap:30px;align-items:center}div+div{border-top:1px solid var(--taste-line);margin-top:24px;padding-top:24px}strong{font-size:95px;font-weight:500}em{font:italic 23px var(--taste-serif)}.serif strong{font:italic 104px var(--taste-serif)}</style>
+<div><strong>Aa</strong><span>Inter<br>abcdefghijklmnopqrstuvwxyz 0123456789<br><span style="font-weight:440">440 for body</span> · <span style="font-weight:500">500 for titles</span> · <b>665 for wordmark</b></span></div>
+<div class="serif"><strong>Aa</strong><span>Instrument Serif<br><em>abcdefghijklmnopqrstuvwxyz 0123456789</em><br>400 italic for emphasis</span></div>
+</template>
+<template id="type" data-name="Type scale · voice and hierarchy" data-w="680">
+<style>:host{display:block;padding:36px;background:var(--taste-ground);color:var(--taste-ink);font:440 20px/29px var(--taste-sans)}small{display:block;font:13px/20px var(--taste-sans);color:var(--taste-ink-soft);margin:10px 0 24px}h1{font:500 100px/95px var(--taste-sans);letter-spacing:-.047em;margin:0}em{font:italic 82px/86px var(--taste-serif);letter-spacing:-.025em}</style>
+<h1>First light</h1><small>Display · 500 · 100/95 · −.047em</small>
+<em>In motion</em><small>Emphasis · 400 italic · 82/86 · −.025em</small>
+A question becomes a game.<small>Introduction · 440 · 20/29 · −.02em</small>
+<span style="font:535 15px/22px Inter">About the studio</span><small>Navigation · 535 · 15/22 · normal</small>
+</template>
+<template id="signature" data-name="Signature · the typographic turn" data-w="720">
+<style>:host{display:block;background:var(--taste-accent);color:var(--taste-ink);padding:64px;font:500 112px/.95 var(--taste-sans);letter-spacing:-.047em}em{font:italic 1.13em/.8 var(--taste-serif);letter-spacing:-.025em}</style>
+From zero<br>to <em>anything.</em>
+</template>
+<template id="mark" data-name="Mark · three strokes" data-w="540">
+<style>:host{display:flex;align-items:center;justify-content:space-around;padding:58px 24px;background:var(--taste-ink);color:#f5f0ff}svg{fill:currentColor;width:40%}svg+svg{width:64px}svg:last-child{width:24px}</style>
+<svg viewBox="0 0 100 100"><g id="z"><path d="M1 28 24 5h75L66 38H35l10-10H1Zm98 44L76 95H1l33-33h31L55 72Z"/><path d="M12 56 24 44h64L76 56Z"/></g></svg>
+<svg viewBox="0 0 100 100"><use href="#z"/></svg><svg viewBox="0 0 100 100"><use href="#z"/></svg>
+</template>
+<template id="actions" data-name="Button · default and hover" data-w="480">
+<style>:host{background:var(--taste-ground);display:flex;gap:20px;padding:52px 38px}button{background:var(--taste-ink);color:white;border:none;border-radius:var(--taste-radius);padding:0 25px;height:54px;font:535 16px var(--taste-sans);transition:transform var(--taste-ease);cursor:pointer}button:hover,.hover{transform:translateY(-2px);background:#37323f}button:active{transform:scale(.97)}button:focus-visible{outline:2px solid var(--taste-ink);outline-offset:4px}@media(prefers-reduced-motion:reduce){button{transition:none}}</style>
+<button>Explore HQ　↓</button><button class="hover">Get in touch　↗</button>
+</template>
+<template id="application" data-name="Application · creator sign-off" data-w="510">
+<style>:host{display:block;background:var(--taste-ink);padding:45px;color:var(--taste-ground);font:500 44px/1.1 var(--taste-sans);letter-spacing:-.047em}em{font:italic 1.13em var(--taste-serif);letter-spacing:-.025em}small{display:block;font:500 16px/24px var(--taste-sans);letter-spacing:normal;border-top:1px solid #ffffff44;padding-top:16px;margin-top:34px}</style>
+Made by <em>ZeroKernHQ</em><small>zerokernhq.tech</small>
+</template></body></html>
