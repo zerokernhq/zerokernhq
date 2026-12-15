@@ -2,6 +2,14 @@ import { domain, contacts } from './contacts.js'
 import { tagline } from './copy.js'
 
 export const base = 'https://' + domain
+export const products = [
+  {
+    name: 'Tessory',
+    url: 'https://tessory.design/',
+    mark: '/brand/tessory.webp',
+    description: 'Find and save websites, logos and app layouts in our design library'
+  }
+]
 export const socials = [
   ['X', 'x', 'https://x.com/zerokernhq'],
   ['Instagram', 'instagram', 'https://www.instagram.com/zerokernhq/'],

@@ -94,7 +94,7 @@ test('every sitemap page has a title, canonical, Markdown, and share image', () 
 test('display copy is unpunctuated and profiles have no portrait downloads', () => {
   const home = readFileSync('dist/index.html', 'utf8')
   const headings = [...home.matchAll(/<h[12][^>]*>(.*?)<\/h[12]>/g)]
-  assert.equal(headings.length, 4)
+  assert.equal(headings.length, 5)
   for (const [, text] of headings) assert.doesNotMatch(text.replace(/<[^>]*>/g, ''), /\.$/)
   for (const file of readdirSync('dist/crew')) {
     const content = readFileSync('dist/crew/' + file, 'utf8')

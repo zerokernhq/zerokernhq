@@ -65,6 +65,11 @@ try {
     const position = await logo.boundingBox()
     await openMenu.click()
     assert.deepEqual(await logo.boundingBox(), position)
+    const group = menu.getByRole('region', { name: 'Products' })
+    assert(await group.getByRole('link', { name: /Tessory/ }).isVisible())
+    assert(await menu.locator('nav a').evaluateAll((links) => links.every((link) =>
+      parseFloat(getComputedStyle(link).fontSize) <= 36 && link.getBoundingClientRect().height >= 44
+    )))
     await checkProduct()
     assert.equal(await menu.locator(':scope > img').getAttribute('src'), '/mascots/peace.avif')
     await menu.locator(':scope > img').evaluate((img) => img.decode())
