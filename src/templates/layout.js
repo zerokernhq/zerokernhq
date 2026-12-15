@@ -2,19 +2,18 @@ import { readFileSync } from 'node:fs'
 import { base, organization, products, socials } from '../content/studio.js'
 
 export const icon = (name) =>
-  readFileSync(
-    'node_modules/@tabler/icons/icons/' + (name === 'brand-x' ? 'filled/' : 'outline/') + name + '.svg',
-    'utf8'
-  )
+  readFileSync(`node_modules/@tabler/icons/icons/outline/${name}.svg`, 'utf8')
     .replace('<svg', '<svg aria-hidden="true"')
     .replace('stroke-width="2"', 'stroke-width="1.8"')
+const xMark = '<svg aria-hidden="true" viewBox="-3 -3 30 30" fill="currentColor"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.94Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg>'
+const external = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg>'
 const brand =
   '<a class="brand" draggable="false" href="/#top" aria-label="ZeroKernHQ home"><img draggable="false" src="/brand/mark.svg" width="43" height="43" alt="">ZeroKern<sup>HQ</sup></a>'
 export const socialLinks = (full = false) =>
   socials
     .map(
       ([label, id, href]) =>
-        `<a aria-label="${label}" href="${href}" target="_blank" rel="noopener noreferrer">${icon('brand-' + id)}${full ? label + icon('arrow-up-right') : ''}</a>`
+        `<a aria-label="${label}" href="${href}" target="_blank" rel="noopener noreferrer">${id === 'x' ? xMark : icon('brand-' + id)}${full && id !== 'x' ? label : ''}</a>`
     )
     .join('')
 
@@ -25,7 +24,7 @@ const productList = `<ul class="products">${products
         <img draggable="false" src="${mark}" width="34" height="34" alt="" loading="lazy">
         <span>${name}</span>
         <small>${description}</small>
-        ${icon('arrow-up-right')}
+        ${external}
       </a>
     </li>`
   )
@@ -38,13 +37,13 @@ const header = `<header id="top" class="frame">
     <details name="navigation"><summary>Products ${icon('chevron-down')}</summary><div class="dropdown">${productList}</div></details>
     <details name="navigation"><summary>Socials ${icon('chevron-down')}</summary><div class="dropdown networks">${socialLinks(true)}</div></details>
   </nav>
-  <a href="/#contact" class="pill">Get in touch ${icon('arrow-up-right')}</a>
+  <a href="/#contact" class="contact-link">${icon('mail')} Get in touch</a>
   <button class="menu-toggle" aria-label="Open menu" aria-controls="menu" aria-expanded="false"></button>
   <div id="menu" hidden>
     <nav aria-label="Mobile">
       <a href="/#top">Home</a>
       ${sections}
-      <a href="/#contact"><em>Get in touch</em> ${icon('arrow-up-right')}</a>
+      <a href="/#contact"><em>Get in touch</em></a>
     </nav>
     <section aria-labelledby="menu-products">
       <h2 id="menu-products">Products</h2>

@@ -82,13 +82,14 @@ try {
       await page.evaluate(() => scrollTo(0, 0))
       continue
     }
+    assert.equal(await page.locator('header a[href$="#contact"]:visible').count(), 0)
     const position = await logo.boundingBox()
     await openMenu.click()
     assert.deepEqual(await logo.boundingBox(), position)
     const group = menu.getByRole('region', { name: 'Products' })
     assert(await group.getByRole('link', { name: /Tessory/ }).isVisible())
     assert(await menu.locator('nav a').evaluateAll((links) => links.every((link) =>
-      parseFloat(getComputedStyle(link).fontSize) <= 36 && link.getBoundingClientRect().height >= 44
+      parseFloat(getComputedStyle(link).fontSize) <= 20 && link.getBoundingClientRect().height >= 44
     )))
     await checkProduct()
     assert.equal(await menu.locator(':scope > img').getAttribute('src'), '/mascots/peace.avif')
@@ -125,7 +126,12 @@ try {
   await menu.locator('a[href="/#contact"]').click()
   await page.waitForURL('**/#contact')
   await page.locator('.inboxes summary').click()
-  assert.equal(await page.locator('a[href^="mailto:"]:visible').count(), 9)
+  const addresses = page.locator('#contact a[href^="mailto:"]:visible')
+  assert.equal(await addresses.count(), 9)
+  for (const link of await addresses.all()) {
+    const address = (await link.getAttribute('href')).slice('mailto:'.length)
+    assert((await link.innerText()).includes(address))
+  }
   await checkWidth()
   for (const path of ['/terms', '/privacy']) {
     await page.goto(base + path)

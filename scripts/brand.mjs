@@ -13,7 +13,7 @@ try {
   await p.addStyleTag({
     content: `
  header{position:absolute;width:100%;height:90px;justify-content:center!important}
- nav, .pill, .menu-toggle, .intro p, .peek{display:none!important}
+ header>:not(.brand), .pill, .intro p, .peek{display:none!important}
  .hero{height:630px;min-height:0}
  .intro{padding:83px 0 0}
  .intro h1{font-size:95px}
