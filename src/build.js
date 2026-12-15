@@ -1,6 +1,7 @@
-import {cpSync, readFileSync, writeFileSync,rmSync} from 'node:fs'
-import {domain, roles} from './contacts.js'
+import {cpSync,readFileSync,writeFileSync,rmSync,mkdirSync} from 'node:fs'
+import {domain,roles} from './contacts.js'
 import {privacy,terms} from './policies.js'
+import {tagline,intro,story,crew} from './copy.js'
 
 const base='https://'+domain
 const socials=[
@@ -8,22 +9,15 @@ const socials=[
  ['Instagram','instagram','https://www.instagram.com/zerokernhq/'],
  ['GitHub','github','https://github.com/zerokernhq']
 ]
-const fields=[
- ['code','Technology & AI','We build software and experiment with AI. Sometimes the whole idea is a tool that saves a few clicks on a task we do every day.'],
- ['school','Education','We take things apart to see how they work, then put them back together in tutorials and short explainers.'],
- ['device-gamepad-2','Games','A strange rule, a two-minute puzzle, a world worth getting lost in. We explore ideas by turning them into things you can play.'],
- ['movie','Clips & comedy','We make short videos about life on the internet, including the parts of building things that usually get edited out.']
-]
-const tagline='From zero to anything.'
-const desc='An independent studio making software, games, and videos for curious people.'
-const about='Zero is where we start. Kern comes from kernel, the core of an idea. HQ is the place we bring it all together.'
+const desc='ZeroKernHQ is an independent studio. Meet Pip, Fizz and Mote, read how we work, or send us the idea you keep coming back to.'
 const data={
- '@context':'https://schema.org','@type':'Organization',name:'ZeroKernHQ',url:base+'/',
- slogan:tagline,description:desc,logo:base+'/brand/square.png',sameAs:socials.map(s=>s[2]),
+ '@context':'https://schema.org','@type':'Organization','@id':base+'/#organization',name:'ZeroKernHQ',url:base+'/',
+ alternateName:'ZeroKern HQ',slogan:tagline,description:desc,logo:base+'/brand/square.png',sameAs:socials.map(s=>s[2]),
  email:'hello@'+domain,contactPoint:Object.entries(roles).slice(0,9).map(([name,contactType])=>({'@type':'ContactPoint',contactType,email:name+'@'+domain}))
 }
 rmSync('dist',{recursive:true,force:true})
 cpSync('public','dist',{recursive:true})
+mkdirSync('dist/crew')
 const write=(path,body)=>writeFileSync('dist/'+path,body)
 for(const [pkg,file,out] of [
  ['@fontsource-variable/inter','inter-latin-standard-normal','sans'],
@@ -35,88 +29,97 @@ for(const [pkg,file,out] of [
 cpSync('node_modules/@tabler/icons/LICENSE','dist/icons-license.txt')
 const icon=(name)=>readFileSync('node_modules/@tabler/icons/icons/'+(name==='brand-x'?'filled/':'outline/')+name+'.svg','utf8')
  .replace('<svg','<svg aria-hidden="true"').replace('stroke-width="2"','stroke-width="1.8"')
-const brand='<a class="brand" href="/" aria-label="ZeroKernHQ home"><img src="/brand/mark.svg" width="36" height="36" alt="">ZeroKern<sup>HQ</sup></a>'
+const brand='<a class="brand" href="/" aria-label="ZeroKernHQ home"><img src="/brand/mark.svg" width="43" height="43" alt="">ZeroKern<sup>HQ</sup></a>'
 const socialLinks=(full=false)=>socials.map(([label,id,href])=>`<a aria-label="${label}" href="${href}" target="_blank" rel="noopener noreferrer">${icon('brand-'+id)}${full?label+icon('arrow-up-right'):''}</a>`).join('')
-const pill=(href,label,arrow="arrow-up-right")=>`<a class="pill" href="${href}">${label}${icon(arrow)}</a>`
+const sections='<a href="/#studio">Our studio</a><a href="/#crew">The crew</a>'
+const header=`<header class="frame flex items-center justify-between">${brand}
+<nav aria-label="Main">${sections}<details><summary>Socials ${icon('chevron-down')}</summary><div>${socialLinks(true)}</div></details></nav>
+<a href="/#contact" class="pill">Get in touch ${icon('arrow-up-right')}</a>
+<details class="mobile"><summary aria-label="Menu">${icon('menu-2')}${icon('x')}</summary><div>${sections}<a href="/#contact">Get in touch</a>${socialLinks(true)}</div></details>
+</header>`
 const footer=`<footer class="frame flex flex-wrap items-center justify-between gap-6">${brand}
-<div class="flex gap-6"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div><span>© 2026 ZeroKernHQ</span></footer>`
-function page(title,path,content,description=desc){
- return `<!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title><meta name="description" content="${description}">
-<link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/brand/square.png">
+<div class="flex gap-6"><a href="/privacy">Privacy policy</a><a href="/terms">Terms &amp; conditions</a></div><span>© 2026 ZeroKernHQ</span></footer>`
+const paths=[]
+function page(path,title,description,content,image='social',alt='The ZeroKernHQ crew, Pip, Fizz and Mote'){
+ const missing=path==='/404'
+ if(!missing) paths.push(path)
+ const meta=missing?'<meta name="robots" content="noindex">':`
 <link rel="canonical" href="${base+path}"><link rel="alternate" type="text/markdown" href="${path==='/'?'/llms.txt':path+'.md'}">
-<link rel="preload" as="font" type="font/woff2" href="/sans.woff2" crossorigin>
-<meta property="og:title" content="${title}"><meta property="og:type" content="website"><meta property="og:url" content="${base+path}">
-<meta property="og:description" content="${description}"><meta property="og:image" content="${base}/brand/social.jpg">
+<meta property="og:site_name" content="ZeroKernHQ"><meta property="og:title" content="${title}"><meta property="og:type" content="website"><meta property="og:url" content="${base+path}">
+<meta property="og:description" content="${description}"><meta property="og:image" content="${base}/brand/${image}.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${alt}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@zerokernhq">
-<script type="application/ld+json">${JSON.stringify(data)}</script>
-<link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head>
-<body>${content}${footer}</body></html>`
+<script type="application/ld+json">${JSON.stringify([data,{'@context':'https://schema.org','@type':path==='/'?'WebSite':'WebPage',name:path==='/'?'ZeroKernHQ':title,url:base+path,description,publisher:{'@id':data['@id']}}])}</script>`
+ write(path==='/'?'index.html':path.slice(1)+'.html',`<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${description}"><meta name="theme-color" content="#f9f6f2">
+<link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/brand/square.png">
+<link rel="preload" as="font" type="font/woff2" href="/sans.woff2" crossorigin>
+${path==='/'?'<link rel="preload" as="font" type="font/woff2" href="/serif.woff2" crossorigin>':''}
+<link rel="stylesheet" href="/site.css">${meta}<script type="module" src="/site.js"></script></head>
+<body>${header}<main>${content}</main>${footer}</body></html>`)
 }
-const scenes=['origin','drift','echo']
-const sections='<a href="#about">About</a><a href="#explore">What we do</a>'
-const home=`<main>
-<section class="hero" aria-labelledby="title">
-<div class="landscapes" aria-hidden="true">${scenes.map((s,i)=>`<div class="scene ${s}${i?'':' active'}"><img src="/${s}.webp" fetchpriority="${i?'low':'high'}" alt=""></div>`).join('')}</div>
-<header class="frame flex items-center justify-between">${brand}
-<nav aria-label="Main">${sections}<details class="social-menu"><summary>Socials ${icon('chevron-down')}</summary><div>${socialLinks(true)}</div></details></nav>
-${pill('#contact','Get in touch')}
-<details class="mobile"><summary aria-label="Menu">${icon('menu-2')}${icon('x')}</summary><div>${sections}<a href="#contact">Contact</a>${socialLinks(true)}</div></details>
-</header>
+const underline=`<svg class="stroke" viewBox="0 0 365 28" fill="none" aria-hidden="true"><path d="M3 23Q127 -5 351 7C361 8 363 12 359 13Q270 11 164 24Q150 25 161 21Q204 12 283 9Q145 7 6 26Z" fill="currentColor"/></svg>`
+const eyes='<span class="eyes" aria-hidden="true"><i></i><i></i></span>'
+const home=`<section class="hero" aria-labelledby="title">
 <div class="intro">
-<h1 id="title">From zero<br>to <em>anything.</em></h1>
-<p>${desc}</p>
-${pill('#explore','Explore HQ','arrow-down')}
+<h1 id="title">Odd ideas <em>welcome.${underline}</em></h1>
+<p>${intro}</p>
+<a href="#crew" class="pill">${eyes} Meet the crew</a>
 </div>
-<div class="frame controls flex items-center justify-between">
-<div role="group" aria-label="Landscape" class="gallery flex items-center">
-<button class="round" aria-label="Previous landscape" data-step="-1">${icon('arrow-left')}</button>
-<button class="round" aria-label="Next landscape" data-step="1">${icon('arrow-right')}</button>
-<span aria-live="polite" class="count tabular-nums"><span id="current">01</span><span class="sr-only" id="scene-name">Origin</span><span class="track"></span>03</span>
-</div>
-<div class="sound-social flex items-center"><button id="audio" aria-pressed="false" aria-label="Ambient sound"><span class="waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="sound-label">Sound off</span></button>
-<div class="socials">${socialLinks()}</div></div>
+<div class="cast">
+<picture><source media="(max-width: 700px)" srcset="/pocket.avif" width="824" height="824">
+<img src="/crew.avif" srcset="/crew-small.avif 1440w, /crew.avif 2042w" sizes="100vw" width="2042" height="770" alt="Pip and three-eyed Mote crowd around a spiky orange Fizz" fetchpriority="high"></picture>
+${crew.map(c=>`<a class="peek ${c.id}" href="/crew/${c.id}" aria-label="Meet ${c.name}"><span>${c.name} ${icon('arrow-up-right')}</span></a>`).join('')}
 </div>
 </section>
-<section id="about" class="frame block-section">
-<h2>About ZeroKernHQ</h2>
-<div><p class="statement">Every idea starts somewhere. Ours start with <em>“What if?”</em></p>
-<p>${about} A question can turn into an app, a lesson, or a joke that only works as a fifteen-second clip. We follow it wherever it goes.</p></div>
+<section id="studio" class="chapter">
+<h2>Our studio</h2>
+<p class="lead">${story[0]}</p><p>${story[1]}</p>
 </section>
-<section id="explore" class="frame block-section">
-<h2>What we do</h2>
-<div class="fields">${fields.map(([ic,title,description],i)=>`<details name="field" ${i?'':'open'}><summary>${icon(ic)}${title}${icon('plus')}</summary><p>${description}</p></details>`).join('')}</div>
+<section id="crew" class="chapter frame">
+<h2>Meet the <em>crew.</em></h2>
+<div class="portraits">${crew.map(c=>`<a href="/crew/${c.id}"><figure><div><img src="/${c.id}.avif" srcset="/${c.id}-small.avif 460w, /${c.id}.avif 760w" sizes="(max-width:700px) min(89vw,420px), 29vw" width="760" height="760" loading="lazy" alt="${c.alt}"></div><figcaption><h3>${c.name} ${icon('arrow-up-right')}</h3><p>${c.line}</p></figcaption></figure></a>`).join('')}</div>
 </section>
-<section id="contact" class="frame block-section">
-<h2>Get in touch</h2>
-<div><p class="statement">What’s on <em>your mind?</em></p>
-<div class="inboxes">${Object.entries(roles).slice(0,7).map(([key,label])=>`<div><span>${label}</span><a href="mailto:${key}@${domain}">${key}@${domain}${icon('arrow-up-right')}</a></div>`).join('')}</div>
-<div class="socials">${socialLinks()}</div></div>
-</section></main>`
-write('index.html',page('ZeroKernHQ — '+tagline,'/',home))
-const top=`<header class="frame flex items-center justify-between">${brand}${pill('/','Home','arrow-left')}</header>`
-for (const [key,{title,sections}] of Object.entries({privacy,terms})){
+<section id="contact" class="chapter frame">
+<h2>Get in <em>touch.</em></h2>
+<a class="email" href="mailto:hello@${domain}">hello@${domain}${icon('arrow-up-right')}</a>
+<details class="inboxes"><summary>More contacts ${icon('chevron-down')}</summary>
+${Object.entries(roles).slice(1,9).map(([key,label])=>`<div><span>${label}</span><a href="mailto:${key}@${domain}">${key}@${domain}${icon('arrow-up-right')}</a></div>`).join('')}</details>
+<div class="socials">${socialLinks()}</div>
+</section>`
+page('/','ZeroKernHQ | '+tagline,desc,home)
+for(const [i,c] of crew.entries()){
+ const next=crew[(i+1)%crew.length]
+ page('/crew/'+c.id,c.name+' | The ZeroKernHQ crew',`Meet ${c.name}, our ${c.role.toLowerCase()}. ${c.line} Download a portrait or meet the rest of the ZeroKernHQ crew.`,
+ `<article class="profile frame"><img src="/${c.id}.avif" alt="${c.alt}" width="760" height="760" fetchpriority="high">
+ <div><a class="back" href="/#crew">${icon('arrow-left')} The crew</a>
+ <h1>${c.name}</h1><h2>${c.role}</h2><p>${c.bio}</p>
+ <div class="links"><a class="pill" href="/brand/${c.id}.png" download="ZeroKernHQ-${c.name}.png">Save portrait ${icon('download')}</a>
+ <a href="/crew/${next.id}">Meet ${next.name} ${icon('arrow-right')}</a></div></div></article>`,c.id,c.alt)
+ write('crew/'+c.id+'.md',`# ${c.name}\n\n${c.role} at ZeroKernHQ\n\n${c.line}\n\n${c.bio}\n\n[Portrait](${base}/brand/${c.id}.png)\n\n[The crew](${base}/#crew)\n`)
+}
+for(const [key,{title,sections}] of Object.entries({privacy,terms})){
  const date='Effective December 15, 2026'
  const body=sections.map(([h,p])=>`<h2>${h}</h2><p>${p.replace(/\w+@zerokernhq\.tech/g,'<a href="mailto:$&">$&</a>')}</p>`).join('')
- write(key+'.html',page(title+' — ZeroKernHQ','/'+key,`${top}<main class="document"><h1>${title}</h1><p>${date}</p>${body}</main>`,title+' for the ZeroKernHQ website.'))
- write(key+'.md','# '+title+' — ZeroKernHQ\n\n'+date+'\n\n'+sections.map(([h,p])=>'## '+h+'\n\n'+p).join('\n\n'))
+ page('/'+key,title+' | ZeroKernHQ',key==='privacy'?'How ZeroKernHQ handles site visits and email, which providers we use and how to contact us about your data.':'Read the terms for using the ZeroKernHQ website, sharing our work and requesting permission to reuse our name and artwork.',`<article class="document"><h1>${title}</h1><p>${date}</p>${body}</article>`)
+ write(key+'.md','# '+title+' | ZeroKernHQ\n\n'+date+'\n\n'+sections.map(([h,p])=>'## '+h+'\n\n'+p).join('\n\n'))
 }
-write('404.html',page('Page not found — ZeroKernHQ','/404',top+'<main class="document"><h1>Page not found</h1><p><a href="/">Back to ZeroKernHQ</a></p></main>'))
+page('/404','Page not found | ZeroKernHQ','Page not found','<div class="document"><h1>Page not found</h1><p><a href="/">Back to ZeroKernHQ</a></p></div>')
 write('organization.json',JSON.stringify(data,null,2))
 write('llms.txt',`# ZeroKernHQ
 
-> ${tagline} ${desc}
+> ${tagline} ${intro}
 
-${about}
+${story.join('\n\n')}
 
-## Work
+## Studio mascots
 
-${fields.map(([,title,text])=>'- **'+title+'** — '+text).join('\n')}
+${crew.map(c=>'- ['+c.name+']('+base+'/crew/'+c.id+'.md) · '+c.role).join('\n')}
 
 ## Contact
 
-${data.contactPoint.map(c=>'- '+c.contactType+' — '+c.email).join('\n')}
+${data.contactPoint.map(c=>'- '+c.contactType+' · '+c.email).join('\n')}
 
 ## Official links
 
@@ -127,4 +130,4 @@ ${socials.map(([name,,url])=>'- ['+name+']('+url+')').join('\n')}
 - [Terms](${base}/terms.md)
 `)
 write('robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'/sitemap.xml\n')
-write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/privacy','/terms'].map(path=>'<url><loc>'+base+path+'</loc></url>').join('')+'</urlset>')
+write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(path=>'  <url><loc>'+base+path+'</loc></url>').join('\n')+'\n</urlset>\n')

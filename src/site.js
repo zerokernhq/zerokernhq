@@ -1,3 +1,4 @@
+import {crew} from './copy.js'
 import { domain } from "./contacts.js"
 
 export default {
@@ -8,7 +9,7 @@ export default {
       url.protocol = 'https:'
       return Response.redirect(url.href, 308)
     }
-    const pages = ['/', '/privacy', '/terms']
+    const pages = ['/', '/privacy', '/terms', ...crew.map(c=>'/crew/'+c.id)]
     const negotiate = pages.includes(url.pathname)
     if (negotiate && request.headers.get('accept')?.split(',').some(type =>
         /^text\/markdown(?:\s*;|$)/i.test(type.trim()) && !/;\s*q=0(?:\.0*)?\s*$/.test(type))) {

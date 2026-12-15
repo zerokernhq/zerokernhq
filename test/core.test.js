@@ -46,3 +46,19 @@ test("Markdown page selection",async()=>{
     assert.equal(await res.text(),expected)
   }
 })
+
+test("every sitemap page has a title, canonical, Markdown, and share image",()=>{
+  const paths=[...readFileSync('dist/sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]))
+  assert.equal(paths.length,6)
+  const titles=new Set()
+  for(const url of paths){
+    const page=readFileSync('dist'+(url.pathname==='/'?'/index':url.pathname)+'.html','utf8')
+    assert.ok(page.includes('rel="canonical" href="'+url.href+'"'))
+    titles.add(page.match(/<title>(.+?)<\/title>/)[1])
+    const preview=new URL(page.match(/property="og:image" content="(.*?)"/)[1])
+    assert.ok(readFileSync('dist'+preview.pathname).length)
+    const md=readFileSync('dist'+page.match(/rel="alternate" type="text\/markdown" href="(.*?)"/)[1],'utf8')
+    assert.doesNotMatch(page+md,/AudioContext|Sound off|gaming|technology &|\bgames?\b|\bsoftware\b/i)
+  }
+  assert.equal(titles.size,paths.length)
+})

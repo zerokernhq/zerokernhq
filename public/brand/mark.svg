@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#17151d">
-  <g fill-rule="evenodd">
-    <path d="M1 28 24 5h75L66 38H35l10-10H1Zm98 44L76 95H1l33-33h31L55 72Z"/>
-    <path d="M12 56 24 44h64L76 56Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#141311">
+  <path d="M5 25 31 31 28 6 47 22 62 1 65 27 90 14 79 38 99 43 80 56 97 75 70 72 70 96 52 80 37 99 32 77 8 86 20 65 0 55 22 44Z" stroke="#141311" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="#faf7f3" transform="rotate(-10 50 50)">
+    <ellipse cx="40" cy="48" rx="7" ry="11.5"/>
+    <ellipse cx="60" cy="48" rx="7" ry="11.5"/>
   </g>
 </svg>
