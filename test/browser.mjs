@@ -1,0 +1,89 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { crew } from '../src/content/copy.js'
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
+try {
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  const base = process.argv[2] || 'https://zerokernhq.tech'
+  const checkWidth = async () =>
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url())
+  const openMenu = page.getByRole('button', { name: 'Open menu' })
+  const closeMenu = page.getByRole('button', { name: 'Close menu' })
+  const menu = page.locator('#menu')
+  await page.goto(base)
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.desktop summary').click()
+  assert.equal(await page.locator('.desktop details a:visible').count(), 3)
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('.desktop details a:visible').count(), 0)
+
+  for (const [width, height] of [
+    [1920, 1080],
+    [1280, 720],
+    [1024, 768],
+    [768, 1024],
+    [430, 932],
+    [390, 844],
+    [375, 667],
+    [320, 640]
+  ]) {
+    await page.setViewportSize({ width, height })
+    await checkWidth()
+    const image = await page.locator('.cast img').evaluate(async (img) => {
+      await img.decode()
+      return img.currentSrc
+    })
+    assert.match(image, width <= 700 ? /pocket\.avif$/ : /crew(-small)?\.avif$/)
+    if (width > 800) continue
+    await openMenu.click()
+    assert.equal(await menu.locator('nav a').count(), 4)
+    assert(await closeMenu.evaluate((el) => document.activeElement === el))
+    assert.equal(await menu.evaluate((el) => el.getAnimations({ subtree: true }).length), 0)
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
+    assert(await openMenu.evaluate((el) => document.activeElement === el))
+  }
+
+  await page.locator('.intro a').click()
+  await page.waitForURL('**/#crew')
+  await page.locator('.portraits a').first().click()
+  for (const [i, c] of crew.entries()) {
+    await page.waitForURL('**/crew/' + c.id)
+    await checkWidth()
+    assert.equal(await page.locator('h1').innerText(), c.name)
+    assert.equal(await page.locator('a[download]').count(), 0)
+    const next = page.locator('.next')
+    assert.equal(await next.getAttribute('href'), '/crew/' + crew[(i + 1) % crew.length].id)
+    await next.click()
+  }
+
+  await openMenu.click()
+  await menu.locator('a[href="/#contact"]').click()
+  await page.waitForURL('**/#contact')
+  await page.locator('.inboxes summary').click()
+  assert.equal(await page.locator('a[href^="mailto:"]:visible').count(), 9)
+  await checkWidth()
+  for (const path of ['/terms', '/privacy']) {
+    await page.goto(base + path)
+    await checkWidth()
+    assert(await page.locator('main a[href^="mailto:"]').count())
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await openMenu.click()
+  assert(await menu.evaluate((el) => el.getAnimations({ subtree: true }).length > 0))
+  await closeMenu.click()
+  await menu.waitFor({ state: 'hidden' })
+  await openMenu.click()
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await menu.waitFor({ state: 'hidden' })
+  assert.deepEqual(errors, [])
+  console.log('Navigation, animations, reduced motion, profiles and eight viewport sizes passed')
+} finally {
+  await browser.close()
+}

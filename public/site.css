@@ -1,5 +1,9 @@
-@import "tailwindcss" source(none);
-@source "./build.js";
+*, *::before, *::after{box-sizing:border-box}
+body,figure,h1,h2,h3,p,dialog{margin:0}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%;height:auto}
+button,dialog{border:0;padding:0;color:inherit;font:inherit}
+html{-webkit-text-size-adjust:100%}
 @font-face{font-family:Inter;src:url(/sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Instrument;src:url(/serif.woff2) format("woff2");font-style:italic;font-display:swap}
 :root{
@@ -18,25 +22,57 @@ summary::-webkit-details-marker{display:none}
 :focus-visible{outline:3px solid #3056e4;outline-offset:5px}
 svg{width:1.35em;height:1.35em;flex:none}
 .frame{padding-inline:var(--pad)}
-header{height:var(--header);position:relative;z-index:10}
-.brand,.pill,summary,nav,.socials,.socials a,.links a,.back,.email{display:inline-flex;align-items:center}
+header,.menu-bar,footer{display:flex;align-items:center;justify-content:space-between}
+footer,footer>div{gap:24px;flex-wrap:wrap}
+footer>div{display:flex;justify-content:center}
+header,.menu-bar{height:var(--header);position:relative;z-index:10}
+.brand,.pill,summary,nav,.socials,.socials a,.back,.email{display:inline-flex;align-items:center}
 .brand{font-size:clamp(25px,1.95vw,33px);font-weight:710;line-height:1;letter-spacing:-.05em}
 .brand img{width:1.52em;height:auto;margin-right:.3em;transition:transform var(--taste-ease)}
 .brand:hover img{transform:rotate(-13deg)}
-.brand sup{font-weight:740;font-size:.43em;top:-.48em;margin-left:.2em;letter-spacing:-.025em}
-nav{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(22px,3vw,56px);white-space:nowrap}
-nav,.pill,summary,.back,.links a{font-size:15px;font-weight:545}
+.brand sup{font-weight:740;font-size:.43em;position:relative;top:-.48em;margin-left:.2em;letter-spacing:-.025em}
+.desktop{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(22px,3vw,56px);white-space:nowrap}
+nav,.pill,summary,.back{font-size:15px;font-weight:545}
 summary{gap:7px}
 summary svg{width:16px;transition:transform var(--taste-ease)}
-nav a,nav summary,footer a,.socials a,.back,.links a:not(.pill){transition:opacity var(--taste-ease)}
-nav a:hover,nav summary:hover,footer a:hover,.socials a:hover,.back:hover,.links a:not(.pill):hover{opacity:.65}
+.desktop a,.desktop summary,footer a,.socials a,.back{transition:opacity var(--taste-ease)}
+.desktop a:hover,.desktop summary:hover,footer a:hover,.socials a:hover,.back:hover{opacity:.65}
 header details{position:relative}
 header details>div{position:absolute;right:0;top:calc(100% + 14px);background:#fff;padding:8px;border-radius:18px;box-shadow:0 12px 42px #25173221;width:210px;animation:rise .18s ease-out}
 header details>div a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px}
 header details>div a:hover{background:var(--taste-ground);opacity:1}
 header details>div a svg:last-child{margin-left:auto;width:17px}
 details[open]>summary .icon-tabler-chevron-down{transform:rotate(180deg)}
-.mobile{display:none}
+.menu-toggle{display:none}
+html:has(#menu[open]){overflow:hidden}
+#menu{
+ inset:0;max-width:none;max-height:none;width:100%;height:100dvh;
+ background:var(--taste-ground);overflow:auto;overscroll-behavior:contain;
+ opacity:0;transform:translateY(-12px);
+ transition:opacity .18s ease-out,transform .18s ease-out,display .18s allow-discrete,overlay .18s allow-discrete
+}
+#menu[open]{display:flex;flex-direction:column;opacity:1;transform:none}
+#menu::backdrop{background:transparent}
+#menu .menu-bar{flex:none}
+#menu nav{flex:1 0 auto;flex-direction:column;justify-content:center;padding:clamp(32px,6dvh,80px) 0;gap:clamp(12px,2.4dvh,26px)}
+#menu nav a{
+ display:flex;align-items:center;gap:8px;font-size:clamp(40px,min(13vw,7dvh),76px);
+ font-weight:550;letter-spacing:-.05em;line-height:1.1
+}
+#menu nav a:hover{color:#a63500}
+#menu nav svg{width:.76em;height:.76em;stroke-width:1.6;color:var(--taste-accent)}
+#menu .socials{align-self:center;flex:none;gap:25px}
+#menu>img{width:100%;flex:none;margin-top:clamp(28px,6dvh,70px);mask-image:linear-gradient(transparent,#000 5%)}
+#menu[open] nav a,#menu[open] .socials,#menu[open]>img{animation:rise .28s ease-out backwards}
+#menu[open] nav a:nth-child(2){animation-delay:35ms}
+#menu[open] nav a:nth-child(3){animation-delay:70ms}
+#menu[open] nav a:nth-child(4){animation-delay:105ms}
+#menu[open] .socials{animation-delay:140ms}
+#menu[open]>img{animation-delay:165ms}
+@starting-style{
+ #menu[open]{opacity:0;transform:translateY(-12px)}
+}
+@media(max-height:560px){#menu>img{display:none}#menu .socials{padding-bottom:20px}}
 .pill{background:var(--taste-ink);color:white;justify-content:center;gap:16px;padding:0 22px;height:46px;border-radius:var(--taste-radius);transition:background var(--taste-ease),transform var(--taste-ease)}
 .pill:hover{background:#353431;transform:translateY(-2px)}
 .pill:active{transform:scale(.97)}
@@ -98,8 +134,8 @@ footer .brand{font-size:22px}
 .profile h1{font-size:clamp(80px,9.5vw,168px);margin:28px 0 10px}
 .profile h2{font-size:clamp(26px,2.5vw,44px);letter-spacing:-.035em}
 .profile p{margin:24px 0;text-wrap:pretty}
-.links,.back,.links a{display:inline-flex;align-items:center;gap:9px}
-.links{gap:26px;flex-wrap:wrap}
+.back{gap:9px}
+.next:hover svg{transform:translateX(3px)}
 .document{padding:60px var(--pad) 110px;max-width:calc(760px + 2 * var(--pad));margin:auto;min-height:70svh}
 .document h1{font-size:clamp(50px,6vw,88px);margin-bottom:30px}
 .document h2{font-size:26px;line-height:1.2;margin:42px 0 12px;letter-spacing:-.035em}
@@ -111,9 +147,9 @@ footer .brand{font-size:22px}
  .cast{margin-top:-5.7vw}
 }
 @media(max-width:940px){
- nav{gap:20px;font-size:14px}.brand{font-size:23px}.pill{font-size:14px;height:43px;padding-inline:17px;gap:10px}
+ .desktop{gap:20px;font-size:14px}.brand{font-size:23px}.pill{font-size:14px;height:43px;padding-inline:17px;gap:10px}
  .intro h1{font-size:9.55vw}
- .profile{gap:4vw}.links{gap:18px}
+ .profile{gap:4vw}
 }
 @media(min-width:701px) and (max-aspect-ratio:6/5){
  .hero{min-height:0}
@@ -121,17 +157,28 @@ footer .brand{font-size:22px}
  .cast img{height:44vw;object-fit:cover}
 }
 @media(max-width:800px){
- nav{display:none}
+ .desktop{display:none}
  header .pill{margin-left:auto;height:40px;font-size:14px}
- .mobile{display:block;margin-left:14px}
- .mobile summary{width:38px;height:42px;justify-content:center}
- .mobile summary svg{width:26px;height:26px}
- .mobile:not([open]) summary svg:last-child,.mobile[open] summary svg:first-child{display:none}
+ .menu-toggle{
+  position:relative;display:block;flex:none;width:44px;height:44px;margin-left:12px;
+  border-radius:50%;border:1px solid var(--taste-line);background:transparent
+ }
+ .menu-toggle:before,.menu-toggle:after{
+  content:"";position:absolute;left:11px;top:20px;width:20px;height:2px;
+  background:currentColor;border-radius:2px;transform:translateY(-3.5px);
+  transition:transform .2s ease-out
+ }
+ .menu-toggle:after{transform:translateY(3.5px)}
+ .menu-toggle[aria-expanded=true]:before,#menu[open] .menu-toggle:before{transform:rotate(45deg)}
+ .menu-toggle[aria-expanded=true]:after,#menu[open] .menu-toggle:after{transform:rotate(-45deg)}
+ @starting-style{
+  #menu[open] .menu-toggle:before{transform:translateY(-3.5px)}
+  #menu[open] .menu-toggle:after{transform:translateY(3.5px)}
+ }
  footer{flex-direction:column;text-align:center}
  .profile{display:flex;flex-direction:column;text-align:center;padding-block:26px 78px}
  .profile>img{max-width:440px}
  .profile h1{margin-top:16px}
- .links{justify-content:center}
 }
 @media(max-width:700px){
  :root{--header:76px;--pad:5.5vw}
@@ -152,9 +199,9 @@ footer .brand{font-size:22px}
  .inboxes span{font-size:14px;color:var(--taste-ink-soft)}
 }
 @media(max-width:410px){
- .brand{font-size:20px}header .pill{padding-inline:13px;font-size:13px;gap:7px}.mobile{margin-left:8px}
+ .brand{font-size:20px}header .pill{padding-inline:13px;font-size:13px;gap:7px}.menu-toggle{margin-left:8px}
 }
-@media(max-width:359px){header .pill{display:none}.mobile{margin-left:auto}}
+@media(max-width:359px){header .pill{display:none}.menu-toggle{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*:before,*:after{animation:none!important;transition:none!important}

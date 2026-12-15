@@ -1,25 +1,39 @@
 # ZeroKernHQ
 
-[zerokernhq.tech](https://zerokernhq.tech) runs on a Cloudflare Worker with static assets. A separate Worker delivers incoming email. The public site has no personal inbox addresses or access to those secrets.
+[zerokernhq.tech](https://zerokernhq.tech) uses separate Cloudflare Workers for the website and inbound mail.
 
-## Site
+## Development
 
-Use Node 24 and run `npm ci`, `npm run build`, and `npm test`. Run `npm run dev` for local development. Run `npm run deploy` with Wrangler authenticated to the account that owns the zone. This updates the site and its two custom domains. The www hostname redirects to the apex. Always Use HTTPS is enabled at zone level.
+Use Node 24 and run `npm ci`. Run `npm test` to build the site and test the generated pages, Worker responses and mail forwarding. Start the local Worker with `npm run dev`.
 
-Run `node src/check.mjs` to check production, or supply a local origin as the first argument. It uses Playwright Chromium. Set CHROME_PATH to use an installed Chrome binary.
+Run `npm run test:browser -- http://localhost:8787` against the local Worker. Omit the URL to check production. Use `npx playwright install chromium` or point `CHROME_PATH` at an existing Chromium binary.
 
-The build writes HTML, a sitemap, an organization profile in JSON-LD, and a Markdown guide at /llms.txt. Requests with Accept set to text/markdown also work on all six pages. The agent interface is read-only.
+Deploy the site with `npm run deploy` using Wrangler authenticated to the account that owns the zone. The www hostname redirects to the apex. Cloudflare enforces HTTPS.
+
+## Project layout
+
+| Directory | Contents |
+| --- | --- |
+| `src/content` | Site copy, profiles, contacts and policies |
+| `src/templates` | Shared layout, navigation and home page |
+| `src/workers` | Site and mail handlers |
+| `public` | Styles, navigation script, icons, share cards and responsive images |
+| `art` | Original artwork and social assets kept outside the site |
+| `scripts` | Site build, artwork exports and mail routing setup |
+| `test` | Node and browser checks |
+| `taste/zerokernhq` | Editable brand guide |
+| `dist` | Generated site, rebuilt on every build |
+
+The build creates the sitemap, organization JSON and Markdown pages. All six pages support `Accept: text/markdown`. The home page also has a static copy at `/llms.txt`.
 
 ## Mail
 
-The exact addresses are listed in src/contacts.js. Catch-all routing is off. The zerokernhq-mail Worker uses a RECIPIENTS secret containing a JSON array of verified destination addresses. Update it through `npx wrangler secret put RECIPIENTS --config mail.jsonc`. Keep the array out of source control. To deploy a handler change, run `npx wrangler deploy --config mail.jsonc`. Use `node src/routes.js` to add new rules via the authenticated Cloudflare CLI. Review removed aliases in Cloudflare manually.
+Public contacts and forwarding aliases live in `src/content/contacts.js`. Catch-all routing is off. The mail Worker reads the verified destinations from a JSON array stored in the `RECIPIENTS` secret. Use `npx wrangler secret put RECIPIENTS --config mail.jsonc` to update it.
 
-Forwarding is inbound only. Before sending replies, use a company sender identity to avoid exposing a personal From address. Delivery failures are isolated by recipient. Check the Cloudflare Email Routing activity log for delivery results.
+Deploy a handler change with `npx wrangler deploy --config mail.jsonc`. Run `node scripts/routes.js` to add missing rules through the Cloudflare CLI. Review obsolete rules in Cloudflare before removing them. Use a company sender identity for replies to keep personal addresses private.
 
-## Identity
+## Brand
 
-Use **Odd ideas welcome.** for the short bio. The source mark and 1024 px profile images are in public/brand. The square suits platforms that apply their own circular crop. The circle has transparent corners. The banner is 1500 × 500. The 1200 × 630 image is for link previews.
+The short bio is **Odd ideas welcome**
 
-After building, open taste/zerokernhq/index.html for the editable brand guide. Run `node src/art.js` to export the profile images, favicon and AVIF files from the source art. Run `node src/brand.mjs` after a build to capture the banner and social cards. Build again to include the updated files in the next deployment.
-
-Check the policy text in src/policies.js against the company’s jurisdiction, data handling and retention practices when they change.
+Run `npm run art` to export the site images and profile marks, then `npm run brand` to refresh share cards and the banner. Open `taste/zerokernhq/index.html` after building. The square icon lives in `public/brand`. The circular icon and banner live in `art/brand`.
