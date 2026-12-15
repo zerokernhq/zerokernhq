@@ -1,39 +1,55 @@
-# ZeroKernHQ
+<a href="https://zerokernhq.tech"><img src="art/brand/banner.png" width="100%" alt="ZeroKernHQ with Pip, Fizz and Mote"></a>
 
-[zerokernhq.tech](https://zerokernhq.tech) uses separate Cloudflare Workers for the website and inbound mail.
+<h1 align="center">Odd ideas <em>welcome</em></h1>
 
-## Development
+<p align="center">
+  We’re ZeroKernHQ, an independent studio that takes the group chat a little too seriously
+</p>
 
-Use Node 24 and run `npm ci`. Run `npm test` to build the site and test the generated pages, Worker responses and mail forwarding. Start the local Worker with `npm run dev`.
+<p align="center">
+  <a href="https://zerokernhq.tech"><strong>Website</strong></a> ·
+  <a href="https://tessory.design">Tessory</a> ·
+  <a href="https://zerokernhq.tech/#crew">Meet the crew</a> ·
+  <a href="https://x.com/zerokernhq">X</a> ·
+  <a href="https://www.instagram.com/zerokernhq/">Instagram</a>
+</p>
 
-Run `npm run test:browser -- http://localhost:8787` against the local Worker. Omit the URL to check production. Use `npx playwright install chromium` or point `CHROME_PATH` at an existing Chromium binary.
+## Run locally
 
-Deploy the site with `npm run deploy` using Wrangler authenticated to the account that owns the zone. The www hostname redirects to the apex. Cloudflare enforces HTTPS.
+This repo powers [zerokernhq.tech](https://zerokernhq.tech). Node.js builds the pages from HTML templates, CSS and JavaScript. Separate Cloudflare Workers serve the site and route incoming email.
 
-## Project layout
+With **Node.js 24** installed, run these commands from the repository root.
 
-| Directory | Contents |
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:8787](http://localhost:8787). Restart the dev command after editing templates or content to rebuild the pages.
+
+## Make a change
+
+| What you want to change | Where to start |
 | --- | --- |
-| `src/content` | Site copy, profiles, contacts and policies |
-| `src/templates` | Shared layout, navigation and home page |
-| `src/workers` | Site and mail handlers |
-| `public` | Styles, navigation script, icons, share cards and responsive images |
-| `art` | Original artwork and social assets kept outside the site |
-| `scripts` | Site build, artwork exports and mail routing setup |
-| `test` | Node and browser checks |
-| `taste/zerokernhq` | Editable brand guide |
-| `dist` | Generated site, rebuilt on every build |
+| Studio copy and crew profiles | [copy.js](src/content/copy.js) |
+| Products and social links | [studio.js](src/content/studio.js) |
+| Public email addresses | [contacts.js](src/content/contacts.js) |
+| Pages, navigation and link previews | [Templates](src/templates/) |
+| Styling and interactions | [site.css](public/site.css) and [site.js](public/site.js) |
 
-The build creates the sitemap, organization JSON and Markdown pages. All six pages support `Accept: text/markdown`. The home page also has a static copy at `/llms.txt`.
+## Check your work
 
-## Mail
+Run `npm test` to build the site and check the pages, share images, redirects and email routing. The mail tests use example addresses.
 
-Public contacts and forwarding aliases live in `src/content/contacts.js`. Catch-all routing is off. The mail Worker reads the verified destinations from a JSON array stored in the `RECIPIENTS` secret. Use `npx wrangler secret put RECIPIENTS --config mail.jsonc` to update it.
+To check navigation and responsive layouts, keep the local server running and open a second terminal. Install Chromium once, then run the browser tests.
 
-Deploy a handler change with `npx wrangler deploy --config mail.jsonc`. Run `node scripts/routes.js` to add missing rules through the Cloudflare CLI. Review obsolete rules in Cloudflare before removing them. Use a company sender identity for replies to keep personal addresses private.
+```sh
+npx playwright install chromium
+npm run test:browser -- http://localhost:8787
+```
 
-## Brand
+See the [maintenance guide](docs/maintenance.md) for artwork, deployments and email configuration.
 
-The short bio is **Odd ideas welcome**
+---
 
-Run `npm run art` to export the site images and profile marks, then `npm run brand` to refresh share cards and the banner. Open `taste/zerokernhq/index.html` after building. The square icon lives in `public/brand`. The circular icon and banner live in `art/brand`.
+© 2026 ZeroKernHQ · [Terms](https://zerokernhq.tech/terms) · [Contact](mailto:hello@zerokernhq.tech)
