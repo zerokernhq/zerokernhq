@@ -150,8 +150,11 @@ try {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const collapsed = await contacts.evaluate(el => el.offsetHeight)
   for (const target of [expanded, collapsed]) {
-    await summary.press('Space')
-    assert.notEqual(await contacts.evaluate(el => el.offsetHeight), target)
+    const initial = await contacts.evaluate(el => {
+      el.querySelector('summary').click()
+      return el.offsetHeight
+    })
+    assert.notEqual(initial, target)
     await page.waitForFunction(height => document.querySelector('.inboxes').offsetHeight === height, target)
   }
   await page.keyboard.press('Tab')
